@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Lobby POS" />
+<meta name="theme-color" content="#141110" />
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23141110'/%3E%3Cpolygon points='55,10 15,55 45,55 40,90 85,40 50,40 55,10' fill='%23C89B3C'/%3E%3C/svg%3E" />
+<title>LOBBY Flagship Garage — POS</title>
+<style>
+  :root{
+    --gold:#C89B3C; --cream:#EFE3CC; --bg:#141110; --surf:#1E1916; --surf2:#26201C;
+    --leather:#7A4B2E; --line:#3A322B; --muted:#8A8078; --muted2:#6B625A; --red:#B85C4A; --green:#6FA571;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--cream);font-family:Arial,Helvetica,sans-serif;padding-bottom:90px}
+  .mono{font-family:'Courier New',Courier,monospace}
+  .title{font-family:Arial Narrow,Arial,sans-serif;font-weight:700;font-style:italic;letter-spacing:.5px}
+  header{padding:18px 18px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start}
+  header .row{display:flex;align-items:center;gap:8px}
+  header .sub{font-size:12px;color:var(--muted);margin-top:4px}
+  .role-badge{font-size:11px;background:var(--surf2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;color:var(--gold);cursor:pointer}
+  .content{padding:16px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .item-btn{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:14px 12px;text-align:left;cursor:pointer;color:var(--cream);position:relative}
+  .item-btn:active{transform:scale(.97)}
+  .item-btn.agotado{opacity:.4;cursor:not-allowed}
+  .item-btn .name{font-size:14px;font-weight:600}
+  .item-btn .price{font-size:13px;color:var(--gold);margin-top:6px}
+  .agotado-tag{position:absolute;top:6px;right:6px;font-size:9px;background:var(--red);color:var(--cream);padding:2px 5px;border-radius:4px;text-transform:uppercase}
+  .cat-row{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px}
+  .cat-chip{flex:0 0 auto;padding:7px 14px;border-radius:20px;border:1px solid var(--line);background:var(--surf);color:#B8AFA4;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .cat-chip.active{background:var(--gold);color:#1A1613;border-color:var(--gold)}
+  .card{background:var(--surf2);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .card-title{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#B8AFA4}
+  .empty{color:var(--muted2);font-size:13px;padding:10px 0}
+  .cart-line{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+  .cart-line:last-child{border-bottom:none}
+  .cart-line .top{display:flex;align-items:center;justify-content:space-between}
+  .cart-line .name{font-size:14px}
+  .cart-line .mods{font-size:11px;color:var(--gold);margin-top:2px}
+  .cart-line .unit{font-size:12px;color:var(--muted)}
+  .note-input{width:100%;margin-top:6px;background:var(--surf);border:1px solid var(--line);border-radius:6px;padding:6px 8px;color:var(--cream);font-size:12px}
+  .qty-controls{display:flex;align-items:center;gap:8px}
+  .icon-btn{background:rgba(255,255,255,.05);border:none;border-radius:6px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--cream);font-size:14px}
+  .total-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .total-row .n{font-size:20px;font-weight:700;color:var(--gold)}
+  .btn-gold{width:100%;padding:13px;border-radius:8px;border:none;background:var(--gold);color:#1A1613;font-weight:700;font-size:15px;cursor:pointer}
+  .btn-outline{width:100%;padding:13px;border-radius:8px;border:1px dashed var(--line);background:var(--surf2);color:var(--gold);font-weight:700;font-size:14px;cursor:pointer}
+  .kpi{background:var(--surf2);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:14px;text-align:center}
+  .kpi .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px}
+  .kpi .n{font-size:34px;font-weight:700;color:var(--gold);margin-top:6px}
+  .kpi .sub{font-size:12px;color:var(--muted);margin-top:4px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+  .mini{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+  .mini .lbl{font-size:11px;color:var(--muted)}
+  .mini .n{font-size:15px;margin-top:4px}
+  .mini .sub{font-size:10px;color:var(--muted2)}
+  .top-prod{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+  .section-lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+  .order-row{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px}
+  .order-row .top{display:flex;justify-content:space-between;align-items:center}
+  .order-row .items{font-size:12px;color:var(--muted);margin-top:4px}
+  .order-row .pay-detail{font-size:11px;color:var(--muted2);margin-top:4px}
+  .confirm-row{display:flex;gap:6px}
+  .confirm-row button{border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer}
+  .yes-btn{background:var(--red);border:none;color:var(--cream)}
+  .no-btn{background:none;border:1px solid var(--line);color:#B8AFA4}
+  .field-row{display:flex;gap:8px;margin-bottom:16px}
+  .field-row input,.field-row select{background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--cream);font-size:13px}
+  .field-row input:nth-child(1){flex:2}
+  .field-row input:nth-child(2){flex:1}
+  .add-btn{background:var(--gold);border:none;border-radius:8px;padding:0 14px;cursor:pointer;font-size:18px;color:#1A1613;font-weight:700}
+  .menu-row{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+  .menu-row .head{display:flex;align-items:center;justify-content:space-between}
+  .menu-row .name{font-size:14px}
+  .menu-row .price{font-size:12px;color:var(--gold)}
+  .menu-row .tags{font-size:10px;color:var(--muted2);margin-top:2px}
+  .chk-row{display:flex;align-items:center;gap:6px;font-size:12px;color:#B8AFA4;margin-top:8px}
+  .size-tag{display:inline-flex;align-items:center;gap:4px;background:var(--surf2);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:11px;margin:4px 4px 0 0}
+  nav{position:fixed;bottom:0;left:0;right:0;background:var(--surf);border-top:1px solid var(--line);display:flex}
+  nav button{flex:1;background:none;border:none;padding:12px 0 14px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:var(--muted2);font-size:11px;font-weight:600}
+  nav button.active{color:var(--gold)}
+  nav .ic{font-size:18px}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:24px;z-index:50}
+  .overlay.bottom{align-items:flex-end;padding:0}
+  .ticket{background:var(--cream);color:#2A2118;border-radius:4px;padding:24px 22px;width:100%;max-width:320px;position:relative}
+  .ticket .x{position:absolute;top:10px;right:10px;background:none;border:none;cursor:pointer;font-size:16px;color:#5A4F42}
+  .ticket .top{text-align:center;margin-bottom:14px}
+  .ticket .biz{font-weight:700;font-style:italic;font-size:17px;margin-top:4px}
+  .ticket .tnum{font-size:11px;color:#7A6E5D;margin-top:2px}
+  .ticket .items{border-top:1px dashed #C9BEA8;border-bottom:1px dashed #C9BEA8;padding:10px 0;margin:10px 0}
+  .ticket .iline{display:flex;justify-content:space-between;font-size:13px}
+  .ticket .imods{font-size:11px;color:#8A7A63;padding-left:10px}
+  .ticket .total{display:flex;justify-content:space-between;font-weight:700;font-size:16px;margin-bottom:4px}
+  .ticket .pay{font-size:12px;color:#7A6E5D;margin-bottom:14px}
+  .ticket .paid{display:flex;align-items:center;justify-content:center;gap:6px;border:2px solid var(--leather);border-radius:4px;padding:6px 0;color:var(--leather);font-weight:700;letter-spacing:2px;font-size:13px;transform:rotate(-2deg)}
+  .sheet{background:var(--surf2);border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:18px 18px 22px;width:100%;max-height:85vh;overflow-y:auto}
+  .sheet .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .sheet .iname{font-size:16px;font-weight:700}
+  .sheet .iprice{font-size:13px;color:var(--gold)}
+  .mod-opt{display:flex;justify-content:space-between;align-items:center;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;color:var(--cream);width:100%;margin-bottom:8px;font-size:13px}
+  .mod-opt.active{background:rgba(200,155,60,.15);border-color:var(--gold)}
+  .mod-opt .chk{width:16px;height:16px;border-radius:4px;border:1px solid #6B625A;display:inline-flex;align-items:center;justify-content:center;margin-right:8px}
+  .mod-opt.active .chk{border-color:var(--gold);background:var(--gold);color:#1A1613}
+  .size-opt{flex:1;padding:10px 6px;border-radius:8px;border:1px solid var(--line);background:var(--surf);color:#B8AFA4;font-size:12px;font-weight:600;cursor:pointer;text-align:center}
+  .size-opt.active{border-color:var(--gold);background:rgba(200,155,60,.15);color:var(--gold)}
+  .pay-method-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px}
+  .pay-method-row label{font-size:13px;flex:1}
+  .pay-method-row input{width:100px;background:var(--surf);border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--cream);font-size:13px;text-align:right}
+  .pay-summary{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0;font-size:13px}
+  .pay-summary .ln{display:flex;justify-content:space-between;margin-bottom:4px}
+  .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--surf2);border:1px solid var(--line);border-radius:8px;padding:8px 16px;font-size:13px;z-index:60}
+  .fade{animation:fadein .2s ease}
+  @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  .lock-wrap{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px}
+  .pin-input{font-size:28px;letter-spacing:10px;text-align:center;background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:14px;color:var(--cream);width:220px}
+  /* Tablet landscape: 3-zone POS layout for the active table screen */
+  @media (min-width:860px) and (orientation:landscape){
+    .tablet-pos{display:grid;grid-template-columns:150px 1fr 320px;gap:14px;align-items:start}
+    .tablet-pos .cat-col{display:flex;flex-direction:column;gap:8px}
+    .tablet-pos .cat-col .cat-chip{width:100%}
+    .tablet-pos .cart-col{position:sticky;top:14px}
+    .tablet-pos .grid2{grid-template-columns:1fr 1fr 1fr}
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+/* ===================== Datos base ===================== */
+const PAY_METHODS = [
+  { id: "efectivo", label: "Efectivo" },
+  { id: "yape", label: "Yape" },
+  { id: "plin", label: "Plin" },
+  { id: "transferencia", label: "Transferencia" },
+];
+const DEFAULT_CATEGORIES = [
+  { id: "cafe", name: "Café" },
+  { id: "sin_cafe", name: "Bebidas sin café" },
+  { id: "sodas", name: "Sodas afrutadas" },
+  { id: "postres", name: "Postres" },
+  { id: "comida", name: "Comida" },
+];
+const SIZE_SET = [
+  { id: "s12", label: "12oz", priceAdj: 0 },
+  { id: "s16", label: "16oz", priceAdj: 2 },
+  { id: "s20", label: "20oz", priceAdj: 4 },
+];
+const DEFAULT_MENU = [
+  { id: "m1", name: "Cold Brew Clásico", price: 12, categoryId: "cafe", sizes: SIZE_SET, agotado: false },
+  { id: "m2", name: "Cold Brew con Leche", price: 14, categoryId: "cafe", sizes: SIZE_SET, agotado: false },
+  { id: "m3", name: "Espresso", price: 8, categoryId: "cafe", sizes: [], agotado: false },
+  { id: "m4", name: "Cappuccino", price: 12, categoryId: "cafe", sizes: SIZE_SET, agotado: false },
+  { id: "m5", name: "Latte", price: 13, categoryId: "cafe", sizes: SIZE_SET, agotado: false },
+  { id: "m6", name: "Americano", price: 9, categoryId: "cafe", sizes: SIZE_SET, agotado: false },
+  { id: "m7", name: "Agua con gas", price: 5, categoryId: "sin_cafe", sizes: [], agotado: false },
+  { id: "m8", name: "Chicha morada", price: 7, categoryId: "sodas", sizes: [], agotado: false },
+  { id: "m9", name: "Brownie", price: 8, categoryId: "postres", sizes: [], agotado: false },
+  { id: "m10", name: "Sandwich", price: 10, categoryId: "comida", sizes: [], agotado: false },
+];
+const DEFAULT_MODIFIERS = [
+  { id: "mod1", name: "Extra shot", price: 3 },
+  { id: "mod2", name: "Leche deslactosada", price: 2 },
+  { id: "mod3", name: "Sin azúcar", price: 0 },
+  { id: "mod4", name: "Para llevar", price: 0 },
+  { id: "mod5", name: "Consumo en el lugar", price: 0 },
+];
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const money = (n) => `S/ ${n.toFixed(2)}`;
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function load(key, fallback) {
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch(e) { return fallback; }
+}
+function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) {} }
+
+/* ===================== Estado ===================== */
+let rawMenu = load("lobby-pos:menu", DEFAULT_MENU);
+rawMenu = rawMenu.map(m => ({ categoryId: DEFAULT_CATEGORIES[0].id, sizes: [], agotado: false, ...m }));
+
+let S = {
+  tab: "mesas",
+  role: null,
+  pins: load("lobby-pos:pins", { admin: "1234", operador: "0000" }),
+  categories: load("lobby-pos:categories", DEFAULT_CATEGORIES),
+  selectedCategory: "all",
+  menu: rawMenu,
+  modifiers: load("lobby-pos:modifiers", DEFAULT_MODIFIERS),
+  orders: load("lobby-pos:orders", []),
+  ticketSeq: load("lobby-pos:seq", 1),
+  tables: load("lobby-pos:tables", [
+    { id: "t1", name: "Mesa 1" }, { id: "t2", name: "Mesa 2" },
+    { id: "t3", name: "Mesa 3" }, { id: "t4", name: "Mesa 4" },
+  ]),
+  tableCarts: load("lobby-pos:tableCarts", {}),
+  activeTableId: null,
+  lastTicket: null,
+  sheetItem: null,
+  sheetMods: [],
+  sheetSize: null,
+  cancelConfirmId: null,
+  toast: null,
+  showPayment: false,
+};
+
+function persistMenu(){ save("lobby-pos:menu", S.menu); }
+function persistModifiers(){ save("lobby-pos:modifiers", S.modifiers); }
+function persistOrders(){ save("lobby-pos:orders", S.orders); }
+function persistSeq(){ save("lobby-pos:seq", S.ticketSeq); }
+function persistTables(){ save("lobby-pos:tables", S.tables); }
+function persistTableCarts(){ save("lobby-pos:tableCarts", S.tableCarts); }
+function persistCategories(){ save("lobby-pos:categories", S.categories); }
+function persistPins(){ save("lobby-pos:pins", S.pins); }
+
+function showToast(msg){ S.toast = msg; render(); setTimeout(()=>{ S.toast=null; render(); }, 2000); }
+
+/* ===================== PIN / roles ===================== */
+function tryPin(pin){
+  if(pin === S.pins.admin){ S.role = "admin"; render(); return; }
+  if(pin === S.pins.operador){ S.role = "operador"; render(); return; }
+  showToast("PIN incorrecto");
+}
+function logout(){ S.role = null; S.tab = "mesas"; render(); }
+
+/* ===================== Mesas / carrito ===================== */
+function getActiveCart(){ return S.tableCarts[S.activeTableId] || []; }
+function setActiveCart(next){ S.tableCarts[S.activeTableId] = next; persistTableCarts(); }
+function tableTotal(id){ return (S.tableCarts[id]||[]).reduce((s,c)=>s+c.unitPrice*c.qty,0); }
+
+function addTable(){ S.tables.push({ id: uid(), name: `Mesa ${S.tables.length+1}` }); persistTables(); render(); }
+function removeTable(id){
+  if((S.tableCarts[id]||[]).length>0){ showToast("Esa mesa tiene precuenta abierta"); return; }
+  S.tables = S.tables.filter(t=>t.id!==id); delete S.tableCarts[id];
+  persistTables(); persistTableCarts(); render();
+}
+function openTable(id){ S.activeTableId = id; render(); }
+function backToTables(){ S.activeTableId = null; render(); }
+
+function cartTotal(){ return getActiveCart().reduce((s,c)=>s+c.unitPrice*c.qty,0); }
+function cartCount(){ return getActiveCart().reduce((s,c)=>s+c.qty,0); }
+
+function openItemSheet(itemId){
+  const item = S.menu.find(m=>m.id===itemId);
+  if(!item || item.agotado) return;
+  S.sheetItem = item; S.sheetMods = [];
+  S.sheetSize = item.sizes && item.sizes.length ? item.sizes[0] : null;
+  render();
+}
+function selectSheetSize(sizeId){ S.sheetSize = S.sheetItem.sizes.find(s=>s.id===sizeId); render(); }
+function toggleSheetMod(modId){
+  const mod = S.modifiers.find(m=>m.id===modId);
+  if(!mod) return;
+  const exists = S.sheetMods.find(m=>m.id===modId);
+  S.sheetMods = exists ? S.sheetMods.filter(m=>m.id!==modId) : [...S.sheetMods, mod];
+  render();
+}
+function confirmSheet(){
+  const item = S.sheetItem, mods = S.sheetMods, size = S.sheetSize;
+  const modsSorted = [...mods].sort((a,b)=>a.id.localeCompare(b.id));
+  const key = item.id + "|" + (size?size.id:"-") + "|" + modsSorted.map(m=>m.id).join(",");
+  const unitPrice = item.price + (size?size.priceAdj:0) + modsSorted.reduce((s,m)=>s+m.price,0);
+  const cart = getActiveCart();
+  const found = cart.find(c=>c.key===key);
+  if(found){ found.qty += 1; }
+  else { cart.push({ key, id:item.id, name:item.name, unitPrice, qty:1, mods:modsSorted, size, note:"" }); }
+  setActiveCart(cart);
+  S.sheetItem = null; S.sheetMods = []; S.sheetSize = null;
+  render();
+}
+function changeQty(key, delta){
+  const next = getActiveCart().map(c=> c.key===key ? {...c, qty:c.qty+delta} : c).filter(c=>c.qty>0);
+  setActiveCart(next); render();
+}
+function removeFromCart(key){ setActiveCart(getActiveCart().filter(c=>c.key!==key)); render(); }
+function updateNote(key, value){
+  const cart = getActiveCart();
+  const line = cart.find(c=>c.key===key);
+  if(line) line.note = value;
+  S.tableCarts[S.activeTableId] = cart;
+}
+function persistNotes(){ persistTableCarts(); }
+
+/* ===================== Pago dividido ===================== */
+function openPaymentModal(){ if(getActiveCart().length===0) return; S.showPayment = true; render(); }
+function closePaymentModal(){ S.showPayment = false; render(); }
+function readPaySplit(){
+  const split = {};
+  PAY_METHODS.forEach(pm => { const el = document.getElementById("pay_"+pm.id); split[pm.id] = el ? (parseFloat(el.value)||0) : 0; });
+  return split;
+}
+function updatePaySummary(){
+  const total = cartTotal();
+  const split = readPaySplit();
+  const entered = Object.values(split).reduce((a,b)=>a+b,0);
+  const diff = entered - total;
+  const el = document.getElementById("paySummaryText");
+  if(el){
+    if(diff < -0.004) el.innerHTML = `<span style="color:var(--red)">Falta: ${money(Math.abs(diff))}</span>`;
+    else if(diff > 0.004) el.innerHTML = `<span style="color:var(--green)">Vuelto: ${money(diff)}</span>`;
+    else el.innerHTML = `<span style="color:var(--gold)">Exacto ✓</span>`;
+  }
+}
+function confirmPayment(){
+  const total = cartTotal();
+  const split = readPaySplit();
+  const entered = Object.values(split).reduce((a,b)=>a+b,0);
+  if(entered + 0.004 < total){ showToast("Falta completar el monto"); return; }
+  const change = Math.max(0, entered - total);
+  checkout(split, change);
+}
+
+function checkout(split, change){
+  const cart = getActiveCart();
+  if(cart.length===0) return;
+  const table = S.tables.find(t=>t.id===S.activeTableId);
+  const ticketNumber = `LOBBY-${String(S.ticketSeq).padStart(4,"0")}`;
+  const order = { id:uid(), ticketNumber, items:cart, total:cartTotal(), split, change, day:todayKey(), timestamp:new Date().toISOString(), tableName: table ? table.name : "" };
+  S.orders.push(order); persistOrders();
+  S.ticketSeq += 1; persistSeq();
+  S.lastTicket = order;
+  setActiveCart([]);
+  S.activeTableId = null;
+  S.showPayment = false;
+  render();
+}
+
+/* ===================== Administración: menú, categorías, PIN ===================== */
+function addMenuItem(){
+  const name = document.getElementById("newItemName").value.trim();
+  const price = parseFloat(document.getElementById("newItemPrice").value);
+  const categoryId = document.getElementById("newItemCat").value;
+  if(!name || isNaN(price) || price<=0){ showToast("Nombre y precio válidos requeridos"); return; }
+  S.menu.push({ id:uid(), name, price, categoryId, sizes: [], agotado:false }); persistMenu();
+  render();
+}
+function removeMenuItem(id){ S.menu = S.menu.filter(m=>m.id!==id); persistMenu(); render(); }
+function toggleAgotado(id){ const it=S.menu.find(m=>m.id===id); if(it){ it.agotado=!it.agotado; persistMenu(); render(); } }
+function toggleItemSizes(id){ const it=S.menu.find(m=>m.id===id); if(it){ it.sizes = it.sizes.length? [] : SIZE_SET.map(s=>({...s})); persistMenu(); render(); } }
+
+function addModifier(){
+  const name = document.getElementById("newModName").value.trim();
+  const priceStr = document.getElementById("newModPrice").value.trim();
+  const price = priceStr==="" ? 0 : parseFloat(priceStr);
+  if(!name || isNaN(price) || price<0){ showToast("Nombre y precio válidos requeridos"); return; }
+  S.modifiers.push({ id:uid(), name, price }); persistModifiers();
+  render();
+}
+function removeModifier(id){ S.modifiers = S.modifiers.filter(m=>m.id!==id); persistModifiers(); render(); }
+
+function addCategory(){
+  const name = document.getElementById("newCatName").value.trim();
+  if(!name){ showToast("Escribe un nombre"); return; }
+  S.categories.push({ id: uid(), name }); persistCategories(); render();
+}
+function removeCategory(id){
+  if(S.menu.some(m=>m.categoryId===id)){ showToast("Hay productos usando esa categoría"); return; }
+  S.categories = S.categories.filter(c=>c.id!==id); persistCategories(); render();
+}
+function savePins(){
+  const a = document.getElementById("adminPinInput").value.trim();
+  const o = document.getElementById("operadorPinInput").value.trim();
+  if(a.length<4 || o.length<4){ showToast("Los PIN deben tener 4 dígitos"); return; }
+  S.pins = { admin:a, operador:o }; persistPins(); showToast("PIN actualizados");
+}
+
+/* ===================== Caja ===================== */
+function cancelOrder(id){ S.orders = S.orders.filter(o=>o.id!==id); persistOrders(); S.cancelConfirmId=null; showToast("Pedido eliminado de caja"); render(); }
+function setTab(t){ S.tab = t; render(); }
+
+/* ===================== Render: lock screen ===================== */
+function renderLock(){
+  return `
+    <div class="lock-wrap">
+      <div style="text-align:center">
+        <div style="font-size:30px">⚡</div>
+        <div class="title" style="font-size:22px;margin-top:6px">LOBBY <span style="color:var(--gold);font-style:normal;font-size:14px;letter-spacing:2px">FLAGSHIP · GARAGE</span></div>
+      </div>
+      <input id="pinField" class="pin-input mono" type="password" inputmode="numeric" maxlength="4" placeholder="••••" />
+      <button class="btn-gold" id="pinSubmit" style="max-width:220px">Entrar</button>
+      <div style="font-size:11px;color:var(--muted2)">PIN admin o de operador</div>
+    </div>`;
+}
+
+/* ===================== Render: Mesas ===================== */
+function renderMesas(){
+  if(!S.activeTableId){
+    const cards = S.tables.map(t => {
+      const total = tableTotal(t.id);
+      const occupied = total > 0;
+      return `
+        <button class="item-btn" data-open-table="${t.id}" style="${occupied?'border-color:var(--gold)':''}">
+          <div class="name">${esc(t.name)}</div>
+          <div class="price mono" style="color:${occupied?'var(--gold)':'var(--muted2)'}">${occupied?money(total):"Libre"}</div>
+          ${occupied?'':`<span data-del-table="${t.id}" style="position:absolute;top:6px;right:6px;font-size:12px;color:var(--muted2)">🗑</span>`}
+        </button>`;
+    }).join("");
+    return `
+      <div class="fade">
+        <div class="grid2">${cards}</div>
+        <button class="btn-outline" id="addTableBtn">+ Agregar mesa</button>
+      </div>`;
+  }
+
+  const table = S.tables.find(t=>t.id===S.activeTableId);
+  const cart = getActiveCart();
+  const cats = [{id:"all",name:"Todas"}, ...S.categories];
+  const catChips = cats.map(c => `<button class="cat-chip ${S.selectedCategory===c.id?'active':''}" data-cat="${c.id}">${esc(c.name)}</button>`).join("");
+  const visibleItems = S.menu.filter(m => S.selectedCategory==="all" || m.categoryId===S.selectedCategory);
+  const items = visibleItems.map(item => `
+    <button class="item-btn ${item.agotado?'agotado':''}" data-open-item="${item.id}" ${item.agotado?'disabled':''}>
+      ${item.agotado?'<span class="agotado-tag">Agotado</span>':''}
+      <div class="name">${esc(item.name)}</div>
+      <div class="price mono">${money(item.price)}${item.sizes.length?' +':''}</div>
+    </button>`).join("");
+
+  const cartLines = cart.length===0 ? `<div class="empty">Toca un producto para agregarlo</div>` :
+    cart.map(c => `
+      <div class="cart-line">
+        <div class="top">
+          <div>
+            <div class="name">${esc(c.name)}${c.size?` · <span style="color:var(--gold)">${esc(c.size.label)}</span>`:""}</div>
+            ${c.mods.length>0 ? `<div class="mods">${c.mods.map(m=>esc(m.name)).join(" · ")}</div>` : ""}
+            <div class="unit mono">${money(c.unitPrice)} c/u</div>
+          </div>
+          <div class="qty-controls">
+            <button class="icon-btn" data-qty-dec="${c.key}">−</button>
+            <span class="mono" style="min-width:18px;text-align:center">${c.qty}</span>
+            <button class="icon-btn" data-qty-inc="${c.key}">+</button>
+            <button class="icon-btn" data-remove="${c.key}" style="margin-left:4px;color:var(--red)">✕</button>
+          </div>
+        </div>
+        <input class="note-input" data-note="${c.key}" placeholder="Nota (ej. sin hielo)" value="${esc(c.note||"")}" />
+      </div>`).join("");
+
+  const cartFooter = cart.length===0 ? "" : `
+    <div class="total-row" style="margin-top:4px"><span style="font-size:13px;color:#B8AFA4">${cartCount()} ítem${cartCount()!==1?'s':''}</span><span class="n mono">${money(cartTotal())}</span></div>
+    <button class="btn-gold" id="checkoutBtn">Cobrar ${money(cartTotal())}</button>`;
+
+  return `
+    <div class="fade tablet-pos">
+      <div class="cat-col cat-row">${catChips}</div>
+      <div>
+        <button class="icon-btn" id="backToTables" style="width:auto;padding:6px 12px;margin-bottom:10px;gap:6px;display:inline-flex;align-items:center">‹ ${esc(table.name)}</button>
+        <div class="grid2">${items}</div>
+      </div>
+      <div class="card cart-col">
+        <div class="card-title">⚡ PRECUENTA</div>
+        ${cartLines}
+        ${cartFooter}
+      </div>
+    </div>`;
+}
+
+/* ===================== Render: Caja ===================== */
+function renderCaja(){
+  const todayOrders = S.orders.filter(o=>o.day===todayKey());
+  const todayTotal = todayOrders.reduce((s,o)=>s+o.total,0);
+  const byMethod = PAY_METHODS.map(pm => ({...pm,
+    total: todayOrders.reduce((s,o)=> s + ((o.split && o.split[pm.id]) ? Math.min(o.split[pm.id], o.total) : 0), 0),
+  }));
+  const productCounts = {};
+  todayOrders.forEach(o=>o.items.forEach(it=>{ productCounts[it.name]=(productCounts[it.name]||0)+it.qty; }));
+  const top = Object.entries(productCounts).sort((a,b)=>b[1]-a[1])[0];
+
+  const miniCards = byMethod.map(pm => `
+    <div class="mini"><div class="lbl">${pm.label}</div><div class="n mono">${money(pm.total)}</div></div>`).join("");
+
+  const canCancel = S.role === "admin";
+  const orderRows = todayOrders.length===0 ? `<div class="empty">Aún no hay ventas hoy</div>` :
+    [...todayOrders].reverse().map(o => {
+      const payDetail = o.split ? Object.entries(o.split).filter(([k,v])=>v>0).map(([k,v])=>`${PAY_METHODS.find(p=>p.id===k)?.label}: ${money(v)}`).join(" · ") : "";
+      return `
+      <div class="order-row">
+        <div class="top">
+          <span class="mono" style="font-size:12px;color:var(--gold)">${o.ticketNumber}</span>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="mono" style="font-size:13px;font-weight:600">${money(o.total)}</span>
+            ${canCancel ? (S.cancelConfirmId===o.id ? `
+              <div class="confirm-row">
+                <button class="yes-btn" data-cancel-yes="${o.id}">Sí, quitar</button>
+                <button class="no-btn" data-cancel-no="1">No</button>
+              </div>` : `<button class="icon-btn" data-cancel-ask="${o.id}" style="color:var(--red)">🗑</button>`) : ""}
+          </div>
+        </div>
+        <div class="items">${o.tableName ? `<b style="color:var(--gold)">${esc(o.tableName)}</b> · ` : ""}${o.items.map(it=>`${it.qty}× ${esc(it.name)}${it.size?` (${esc(it.size.label)})`:""}`).join(", ")}</div>
+        ${payDetail ? `<div class="pay-detail">${payDetail}${o.change>0?` · Vuelto: ${money(o.change)}`:""}</div>` : ""}
+      </div>`;
+    }).join("");
+
+  return `
+    <div class="fade">
+      <div class="kpi"><div class="lbl">Total del día</div><div class="n mono">${money(todayTotal)}</div><div class="sub">${todayOrders.length} pedido${todayOrders.length!==1?'s':''}</div></div>
+      <div class="grid3">${miniCards}</div>
+      ${top ? `<div class="top-prod"><span style="color:#B8AFA4">Más vendido hoy</span><span style="font-weight:600;color:var(--gold)">${esc(top[0])} × ${top[1]}</span></div>` : ""}
+      <div class="section-lbl">Pedidos de hoy</div>
+      ${orderRows}
+    </div>`;
+}
+
+/* ===================== Render: Menú (solo admin) ===================== */
+function renderMenuTab(){
+  const catOptions = S.categories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
+  const menuRows = S.menu.map(item => `
+    <div class="menu-row">
+      <div class="head">
+        <div>
+          <div class="name">${esc(item.name)}</div>
+          <div class="price mono">${money(item.price)}</div>
+          <div class="tags">${esc(S.categories.find(c=>c.id===item.categoryId)?.name || "")}${item.agotado?" · Agotado":""}</div>
+        </div>
+        <button class="icon-btn" data-del-item="${item.id}" style="color:var(--red)">🗑</button>
+      </div>
+      <div class="chk-row">
+        <label><input type="checkbox" data-toggle-agotado="${item.id}" ${item.agotado?'checked':''}/> Agotado</label>
+        <label style="margin-left:14px"><input type="checkbox" data-toggle-sizes="${item.id}" ${item.sizes.length?'checked':''}/> Tamaños 12/16/20oz</label>
+      </div>
+    </div>`).join("");
+
+  const catRows = S.categories.map(c => `
+    <div class="menu-row" style="display:flex;justify-content:space-between;align-items:center">
+      <span>${esc(c.name)}</span>
+      <button class="icon-btn" data-del-cat="${c.id}" style="color:var(--red)">🗑</button>
+    </div>`).join("");
+
+  const modRows = S.modifiers.length===0 ? `<div class="empty">Sin modificadores</div>` :
+    S.modifiers.map(mod => `
+      <div class="menu-row" style="display:flex;justify-content:space-between;align-items:center">
+        <div><div class="name">${esc(mod.name)}</div><div class="price mono">${mod.price>0?`+${money(mod.price)}`:"Sin costo"}</div></div>
+        <button class="icon-btn" data-del-mod="${mod.id}" style="color:var(--red)">🗑</button>
+      </div>`).join("");
+
+  return `
+    <div class="fade">
+      <div class="section-lbl">Categorías</div>
+      <div class="field-row">
+        <input id="newCatName" placeholder="Nombre de categoría" />
+        <button class="add-btn" id="addCatBtn">+</button>
+      </div>
+      ${catRows}
+
+      <div class="section-lbl" style="margin-top:20px">Agregar producto</div>
+      <div class="field-row">
+        <input id="newItemName" placeholder="Nombre" />
+        <input id="newItemPrice" placeholder="S/" inputmode="decimal" />
+      </div>
+      <div class="field-row">
+        <select id="newItemCat" style="flex:1">${catOptions}</select>
+        <button class="add-btn" id="addItemBtn">+</button>
+      </div>
+      <div class="section-lbl">Menú actual</div>
+      ${menuRows}
+
+      <div class="section-lbl" style="margin-top:20px">Agregar modificador</div>
+      <div class="field-row">
+        <input id="newModName" placeholder="Ej. Extra shot" />
+        <input id="newModPrice" placeholder="S/ (0 si no cobra)" inputmode="decimal" />
+        <button class="add-btn" id="addModBtn">+</button>
+      </div>
+      <div class="section-lbl">Modificadores actuales</div>
+      ${modRows}
+
+      <div class="section-lbl" style="margin-top:20px">PIN de acceso</div>
+      <div class="field-row">
+        <input id="adminPinInput" placeholder="PIN admin" inputmode="numeric" maxlength="4" value="${esc(S.pins.admin)}" />
+        <input id="operadorPinInput" placeholder="PIN operador" inputmode="numeric" maxlength="4" value="${esc(S.pins.operador)}" />
+      </div>
+      <button class="btn-outline" id="savePinsBtn">Guardar PIN</button>
+    </div>`;
+}
+
+/* ===================== Render: ticket, sheet, pago ===================== */
+function renderTicketModal(){
+  if(!S.lastTicket) return "";
+  const t = S.lastTicket;
+  const items = t.items.map(it => `
+    <div style="margin-bottom:6px">
+      <div class="iline"><span>${it.qty}× ${esc(it.name)}${it.size?` (${esc(it.size.label)})`:""}</span><span class="mono">${money(it.unitPrice*it.qty)}</span></div>
+      ${it.mods && it.mods.length>0 ? `<div class="imods">${it.mods.map(m=>esc(m.name)).join(" · ")}</div>` : ""}
+      ${it.note ? `<div class="imods">Nota: ${esc(it.note)}</div>` : ""}
+    </div>`).join("");
+  const payLines = Object.entries(t.split||{}).filter(([k,v])=>v>0).map(([k,v])=>`${PAY_METHODS.find(p=>p.id===k)?.label}: ${money(v)}`).join(" · ");
+  return `
+    <div class="overlay" id="ticketOverlay">
+      <div class="ticket fade" onclick="event.stopPropagation()">
+        <button class="x" id="closeTicket">✕</button>
+        <div class="top">
+          <div style="font-size:18px">⚡</div>
+          <div class="biz title">LOBBY FLAGSHIP GARAGE</div>
+          <div class="tnum mono">${t.ticketNumber}</div>
+        </div>
+        <div class="items">${items}</div>
+        <div class="total"><span>TOTAL</span><span class="mono">${money(t.total)}</span></div>
+        <div class="pay">${payLines}${t.change>0?` · Vuelto: ${money(t.change)}`:""}</div>
+        <div class="paid">✓ PAGADO</div>
+      </div>
+    </div>`;
+}
+
+function renderSheetModal(){
+  if(!S.sheetItem) return "";
+  const item = S.sheetItem;
+  const sizeRow = item.sizes && item.sizes.length ? `
+    <div class="section-lbl">Tamaño</div>
+    <div style="display:flex;gap:8px;margin-bottom:16px">
+      ${item.sizes.map(s=>`<button class="size-opt ${S.sheetSize && S.sheetSize.id===s.id?'active':''}" data-size="${s.id}">${esc(s.label)}${s.priceAdj>0?` +${s.priceAdj}`:""}</button>`).join("")}
+    </div>` : "";
+  const opts = S.modifiers.map(mod => {
+    const active = S.sheetMods.find(m=>m.id===mod.id);
+    return `<button class="mod-opt ${active?'active':''}" data-toggle-mod="${mod.id}">
+      <span><span class="chk">${active?'✓':''}</span>${esc(mod.name)}</span>
+      <span class="mono">${mod.price>0?`+${money(mod.price)}`:"Gratis"}</span>
+    </button>`;
+  }).join("");
+  const extra = S.sheetMods.reduce((s,m)=>s+m.price,0) + (S.sheetSize?S.sheetSize.priceAdj:0);
+  return `
+    <div class="overlay bottom" id="sheetOverlay">
+      <div class="sheet fade" onclick="event.stopPropagation()">
+        <div class="head">
+          <div><div class="iname">${esc(item.name)}</div><div class="iprice mono">${money(item.price)}</div></div>
+          <button class="icon-btn" id="closeSheet">✕</button>
+        </div>
+        ${sizeRow}
+        <div class="section-lbl">Modificadores (opcional)</div>
+        <div>${opts}</div>
+        <button class="btn-gold" id="confirmSheetBtn" style="margin-top:8px">Agregar al pedido — ${money(item.price+extra)}</button>
+      </div>
+    </div>`;
+}
+
+function renderPaymentModal(){
+  if(!S.showPayment) return "";
+  const total = cartTotal();
+  const rows = PAY_METHODS.map(pm => `
+    <div class="pay-method-row">
+      <label>${pm.label}</label>
+      <input type="number" id="pay_${pm.id}" inputmode="decimal" value="0" min="0" step="0.5" data-pay-input="1" />
+    </div>`).join("");
+  return `
+    <div class="overlay bottom" id="paymentOverlay">
+      <div class="sheet fade" onclick="event.stopPropagation()">
+        <div class="head"><div class="iname">Cobrar</div><button class="icon-btn" id="closePayment">✕</button></div>
+        <div class="pay-summary"><div class="ln"><span>Total</span><span class="mono">${money(total)}</span></div></div>
+        ${rows}
+        <div style="text-align:center;font-size:15px;font-weight:700;margin:10px 0" id="paySummaryText"></div>
+        <button class="btn-gold" id="confirmPaymentBtn">Confirmar cobro</button>
+      </div>
+    </div>`;
+}
+
+/* ===================== Render principal ===================== */
+function render(){
+  const root = document.getElementById("root");
+  if(!S.role){ root.innerHTML = renderLock(); bindLock(); return; }
+
+  const canSeeMenu = S.role === "admin";
+  root.innerHTML = `
+    <header>
+      <div>
+        <div class="row"><span style="font-size:18px">⚡</span><div class="title" style="font-size:20px;color:var(--cream)">LOBBY <span style="color:var(--gold);font-style:normal;font-weight:500;font-size:13px;letter-spacing:2px">FLAGSHIP · GARAGE</span></div></div>
+        <div class="sub mono">TICKET #${String(S.ticketSeq).padStart(4,"0")} · ${todayKey()}</div>
+      </div>
+      <button class="role-badge" id="logoutBtn">${S.role==="admin"?"Admin":"Operador"} · Salir</button>
+    </header>
+    <div class="content">
+      ${S.tab==="mesas" ? renderMesas() : S.tab==="caja" ? renderCaja() : (canSeeMenu ? renderMenuTab() : "")}
+    </div>
+    <nav>
+      <button class="${S.tab==='mesas'?'active':''}" data-tab="mesas"><span class="ic">📋</span>Mesas</button>
+      <button class="${S.tab==='caja'?'active':''}" data-tab="caja"><span class="ic">🧾</span>Caja</button>
+      ${canSeeMenu ? `<button class="${S.tab==='menu'?'active':''}" data-tab="menu"><span class="ic">⚙️</span>Menú</button>` : ""}
+    </nav>
+    ${renderTicketModal()}
+    ${renderSheetModal()}
+    ${renderPaymentModal()}
+    ${S.toast ? `<div class="toast">${esc(S.toast)}</div>` : ""}
+  `;
+  bind();
+}
+
+function bindLock(){
+  const submit = document.getElementById("pinSubmit");
+  const field = document.getElementById("pinField");
+  if(submit) submit.onclick = () => tryPin(field.value.trim());
+  if(field) field.onkeydown = (e) => { if(e.key==="Enter") tryPin(field.value.trim()); };
+  if(field) field.focus();
+}
+
+function bind(){
+  document.querySelectorAll("[data-tab]").forEach(el=>el.onclick=()=>setTab(el.dataset.tab));
+  const logoutBtn = document.getElementById("logoutBtn"); if(logoutBtn) logoutBtn.onclick = logout;
+
+  document.querySelectorAll("[data-cat]").forEach(el=>el.onclick=()=>{ S.selectedCategory = el.dataset.cat; render(); });
+  document.querySelectorAll("[data-open-table]").forEach(el=>el.onclick=()=>openTable(el.dataset.openTable));
+  document.querySelectorAll("[data-del-table]").forEach(el=>el.onclick=(e)=>{ e.stopPropagation(); removeTable(el.dataset.delTable); });
+  const addTableBtn = document.getElementById("addTableBtn"); if(addTableBtn) addTableBtn.onclick = addTable;
+  const backBtn = document.getElementById("backToTables"); if(backBtn) backBtn.onclick = backToTables;
+
+  document.querySelectorAll("[data-open-item]").forEach(el=>el.onclick=()=>openItemSheet(el.dataset.openItem));
+  document.querySelectorAll("[data-qty-inc]").forEach(el=>el.onclick=()=>changeQty(el.dataset.qtyInc,1));
+  document.querySelectorAll("[data-qty-dec]").forEach(el=>el.onclick=()=>changeQty(el.dataset.qtyDec,-1));
+  document.querySelectorAll("[data-remove]").forEach(el=>el.onclick=()=>removeFromCart(el.dataset.remove));
+  document.querySelectorAll("[data-note]").forEach(el=>{
+    el.oninput = ()=>updateNote(el.dataset.note, el.value);
+    el.onblur = persistNotes;
+  });
+  const checkoutBtn = document.getElementById("checkoutBtn"); if(checkoutBtn) checkoutBtn.onclick = openPaymentModal;
+
+  document.querySelectorAll("[data-cancel-ask]").forEach(el=>el.onclick=()=>{ S.cancelConfirmId = el.dataset.cancelAsk; render(); });
+  document.querySelectorAll("[data-cancel-yes]").forEach(el=>el.onclick=()=>cancelOrder(el.dataset.cancelYes));
+  document.querySelectorAll("[data-cancel-no]").forEach(el=>el.onclick=()=>{ S.cancelConfirmId=null; render(); });
+
+  const addItemBtn = document.getElementById("addItemBtn"); if(addItemBtn) addItemBtn.onclick = addMenuItem;
+  document.querySelectorAll("[data-del-item]").forEach(el=>el.onclick=()=>removeMenuItem(el.dataset.delItem));
+  document.querySelectorAll("[data-toggle-agotado]").forEach(el=>el.onclick=()=>toggleAgotado(el.dataset.toggleAgotado));
+  document.querySelectorAll("[data-toggle-sizes]").forEach(el=>el.onclick=()=>toggleItemSizes(el.dataset.toggleSizes));
+  const addModBtn = document.getElementById("addModBtn"); if(addModBtn) addModBtn.onclick = addModifier;
+  document.querySelectorAll("[data-del-mod]").forEach(el=>el.onclick=()=>removeModifier(el.dataset.delMod));
+  const addCatBtn = document.getElementById("addCatBtn"); if(addCatBtn) addCatBtn.onclick = addCategory;
+  document.querySelectorAll("[data-del-cat]").forEach(el=>el.onclick=()=>removeCategory(el.dataset.delCat));
+  const savePinsBtn = document.getElementById("savePinsBtn"); if(savePinsBtn) savePinsBtn.onclick = savePins;
+
+  const ticketOverlay = document.getElementById("ticketOverlay");
+  if(ticketOverlay) ticketOverlay.onclick = ()=>{ S.lastTicket=null; render(); };
+  const closeTicket = document.getElementById("closeTicket");
+  if(closeTicket) closeTicket.onclick = ()=>{ S.lastTicket=null; render(); };
+
+  const sheetOverlay = document.getElementById("sheetOverlay");
+  if(sheetOverlay) sheetOverlay.onclick = ()=>{ S.sheetItem=null; S.sheetMods=[]; S.sheetSize=null; render(); };
+  const closeSheet = document.getElementById("closeSheet");
+  if(closeSheet) closeSheet.onclick = ()=>{ S.sheetItem=null; S.sheetMods=[]; S.sheetSize=null; render(); };
+  document.querySelectorAll("[data-size]").forEach(el=>el.onclick=()=>selectSheetSize(el.dataset.size));
+  document.querySelectorAll("[data-toggle-mod]").forEach(el=>el.onclick=()=>toggleSheetMod(el.dataset.toggleMod));
+  const confirmSheetBtn = document.getElementById("confirmSheetBtn"); if(confirmSheetBtn) confirmSheetBtn.onclick = confirmSheet;
+
+  const paymentOverlay = document.getElementById("paymentOverlay");
+  if(paymentOverlay) paymentOverlay.onclick = closePaymentModal;
+  const closePaymentBtn = document.getElementById("closePayment"); if(closePaymentBtn) closePaymentBtn.onclick = closePaymentModal;
+  document.querySelectorAll("[data-pay-input]").forEach(el=>el.oninput = updatePaySummary);
+  const confirmPaymentBtn = document.getElementById("confirmPaymentBtn"); if(confirmPaymentBtn) confirmPaymentBtn.onclick = confirmPayment;
+  updatePaySummary();
+}
+
+render();
+</script>
+</body>
+</html>
